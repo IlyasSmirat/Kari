@@ -74,5 +74,82 @@ WHERE PRIX_JOUR_CENT > (
 
 
 --===========================================
---
+-- REQUETE 06 : réservations par statut avec GROUP BY
 --===========================================
+
+SELECT 
+STATUT,
+count(*) AS 'NUMBER'
+FROM reservation
+GROUP BY STATUT;
+
+
+--=====================================================
+-- REQUETE 07 : clients ayant plus de 2 réservations avec HAVING
+--=====================================================
+
+SELECT
+    C.CLIENT_ID,
+    C.NOM,
+    C.PRENOM,
+    COUNT(R.RESERVATION_ID) AS NOMBRE_RESERVATIONS
+FROM CLIENT C
+JOIN RESERVATION R
+    ON C.CLIENT_ID = R.CLIENT_ID
+GROUP BY
+    C.CLIENT_ID,
+    C.NOM,
+    C.PRENOM
+HAVING COUNT(R.RESERVATION_ID) > 2;
+
+--====================================
+-- REQUETE 08 : total encaissé par véhicule
+--====================================
+
+SELECT 
+V.VEHICULE_ID,
+V.MODELE,
+SUM(P.MONTANT_CENT) AS 'ENCAISSE'
+FROM vehicule V
+JOIN reservation R
+ON V.VEHICULE_ID = R.VEHICULE_ID
+JOIN paiement P
+ON R.RESERVATION_ID = P.RESERVATION_ID
+group by
+V.VEHICULE_ID,
+V.MODELE;
+
+--=====================================
+-- REQUETE 09 :  entretiens prévus dans 30 jours
+--=====================================
+
+SELECT
+    V.VEHICULE_ID,
+    V.MARQUE,
+    E.TYPE,
+    E.DATE_PREVUE
+FROM VEHICULE V
+JOIN ENTRETIEN E
+    ON V.VEHICULE_ID = E.VEHICULE_ID
+WHERE E.DATE_PREVUE BETWEEN CURDATE()
+    AND DATE_ADD(CURDATE(), INTERVAL 30 DAY)
+    AND E.DATE_REALISEE IS NULL;
+
+--===================================================
+-- REQUETE 10 :  top 3 des véhicules les plus loués avec LIMIT
+--===================================================
+
+SELECT
+V.VEHICULE_ID,
+V.MARQUE,
+COUNT(R.RESERVATION_ID)
+FROM vehicule V
+JOIN reservation R
+ON V.VEHICULE_ID = R.VEHICULE_ID
+group by
+V.VEHICULE_ID,
+V.MARQUE
+ORDER BY
+COUNT(R.RESERVATION_ID) DESC
+LIMIT 3;
+
