@@ -1,18 +1,47 @@
 # Kraya — base de données de location de voitures
 
-> Brief 12 · Sprint 4 · *Prénom Nom* · *date de rendu*
+> Brief 12 · Sprint 4 · *Ilyas Smirat* · *17/12/2026*
 
 ## 1. Présentation
 
-*En 3 lignes : le besoin de Kraya et ce que contient ce dépôt.*
+Kraya est une base de données relationnelle destinée à gérer l'activité d'une agence fictive de location de voitures située à Nador. Elle centralise les informations des clients, des véhicules, des réservations, des paiements et des entretiens. Ce dépôt contient le schéma SQL, les données de test et les dix requêtes métier demandées.
 
-## 2. Installation
+## 2. Environnement et installation
 
-**SGBD choisi :** MySQL 8.0.46
+- **SGBD :** MySQL 8.0.46
+- **Environnement :** Windows
+- **Serveur :** MySQL Server
+- **Moteur de stockage :** InnoDB
+- **Encodage :** `utf8mb4`
 
-**Environnement :** Windows
+### Fichiers du projet
 
-**Serveur :** MySQL Server
+| Fichier | Rôle |
+|---|---|
+| `schema.sql` | Création des cinq tables et de leurs contraintes |
+| `seed.sql` | Insertion du jeu de données de test |
+| `queries.sql` | Les dix requêtes métier |
+
+### Exécution
+
+1. Démarrer le serveur MySQL et se connecter avec un compte autorisé.
+2. Créer et sélectionner la base de données :
+
+```sql
+CREATE DATABASE IF NOT EXISTS kraya;
+USE kraya;
+```
+
+3. Exécuter les fichiers dans cet ordre :
+
+```sql
+SOURCE chemin/vers/schema.sql;
+SOURCE chemin/vers/seed.sql;
+```
+
+4. Exécuter les requêtes du fichier `queries.sql` après le chargement des données.
+
+> Adapter `chemin/vers/` au dossier réel contenant les fichiers SQL.
 
 ## 3. Modélisation
 
@@ -20,20 +49,28 @@
 
 | Entité | Attributs principaux | Clé primaire |
 |---|---|---|
-| | | |
+| CLIENT | `NOM`, `PRENOM`, `TELEPHONE`, `EMAIL`, `VILLE`, `DATE_PERMIS` | `CLIENT_ID` |
+| VEHICULE | `IMMATRICULATION`, `MARQUE`, `MODELE`, `ANNEE`, `CARBURANT`, `COULEUR`, `PRIX_JOUR_CENT`, `KILOMETRAGE` | `VEHICULE_ID` |
+| RESERVATION | `CLIENT_ID`, `VEHICULE_ID`, `DATE_CREATION`, `DATE_DEBUT`, `DATE_FIN`, `PRIX_JOUR_CENT`, `CAUTION_CENT`, `STATUT` | `RESERVATION_ID` |
+| PAIEMENT | `RESERVATION_ID`, `MONTANT_CENT`, `DATE_PAIEMENT`, `MODE` | `PAIEMENT_ID` |
+| ENTRETIEN | `VEHICULE_ID`, `TYPE`, `DATE_PREVUE`, `DATE_REALISEE`, `COUT_CENT`, `DETAIL` | `ENTRETIEN_ID` |
 
 ### Relations et cardinalités
 
 | Relation | Cardinalité | Clé étrangère |
 |---|---|---|
-| client → réservation | 1:N | |
-| | | |
+| CLIENT → RESERVATION | 1:N | `RESERVATION.CLIENT_ID` |
+| VEHICULE → RESERVATION | 1:N | `RESERVATION.VEHICULE_ID` |
+| RESERVATION → PAIEMENT | 1:N | `PAIEMENT.RESERVATION_ID` |
+| VEHICULE → ENTRETIEN | 1:N | `ENTRETIEN.VEHICULE_ID` |
 
 ### ERD
 
-![ERD](docs/erd.png)
+![Diagramme entité-association (ERD)](docs/erd.png)
 
-*Si une relation N:N apparaît entre client et véhicule, expliquez ici le rôle de la table pivot.*
+La relation entre `CLIENT` et `VEHICULE` est de type N:N : un client peut réserver plusieurs véhicules au fil du temps et un véhicule peut être réservé par plusieurs clients. La table `RESERVATION` joue le rôle de table associative : elle relie un client à un véhicule et porte les informations propres à chaque location (dates, tarif appliqué, caution et statut).
+
+> Placer le fichier du diagramme dans `docs/erd.png` pour que l'image s'affiche sur GitHub.
 
 ## 4. Choix de modélisation
 
@@ -62,7 +99,7 @@
 | RESERVATION | VEHICULE_ID | FK, NOT NULL | RG-06 |
 | RESERVATION | DATE_FIN | CHECK (DATE_FIN > DATE_DEBUT) | RG-07 |
 | RESERVATION | PRIX_JOUR_CENT | CHECK (20000 à 80000) | RG-08 |
-| RESERVATION | CAUTION_CENTIMES | CHECK (0 à 500000) | RG-09 |
+| RESERVATION | CAUTION_CENT | CHECK (0 à 500000) | RG-09 |
 | RESERVATION | STATUT | DEFAULT 'en_attente' et CHECK | RG-10 |
 | RESERVATION | CLIENT_ID, DATE_DEBUT | UNIQUE composé | RG-11 |
 | RESERVATION | Chevauchement des périodes pour un même véhicule | Contrôle par requête SQL | RG-12 |
@@ -74,7 +111,7 @@
 | ENTRETIEN | ENTRETIEN_ID | PK | Identification de l'entretien |
 | ENTRETIEN | VEHICULE_ID | FK, NOT NULL | RG-17 |
 | ENTRETIEN | DATE_REALISEE | NULL autorisé | RG-18 |
-| ENTRETIEN | COUT_CENTIMES | CHECK (>= 0) | RG-18 |
+| ENTRETIEN | COUT_CENT | CHECK (>= 0) | RG-18 |
 
 **Suppression d'un véhicule référencé :**
 
@@ -145,36 +182,66 @@ Les anomalies nécessitant une décision du responsable restent en attente de va
 ## 7. Jeu d'essai
 
 | Table | Nombre de lignes |
-|---|---|
-| client | |
-| vehicule | |
-| reservation | |
-| paiement | |
-| entretien | |
+|---|---:|
+| `CLIENT` | 10 |
+| `VEHICULE` | 6 |
+| `RESERVATION` | 22 |
+| `PAIEMENT` | 18 |
+| `ENTRETIEN` | 9 |
+| **Total** | **65** |
 
-**Tests d'erreur provoqués :**
-- Insertion d'une immatriculation en double → *message d'erreur obtenu + capture*
-- Suppression d'une ligne référencée → *comportement obtenu + capture*
+**Contrôles d'intégrité à illustrer avec des captures :**
+- Tenter d'insérer une immatriculation déjà utilisée : la contrainte `UNIQUE` doit refuser le doublon.
+- Tenter de supprimer un véhicule déjà référencé dans une réservation ou un entretien : la clé étrangère doit protéger l'historique (`ON DELETE RESTRICT`).
+- Vérifier qu'un paiement est supprimé automatiquement avec sa réservation (`ON DELETE CASCADE`), si ce test est réalisé sur une copie de la base.
 
 ## 8. Requêtes métier
 
 | N° | Question métier | Notions SQL utilisées |
 |---|---|---|
-| 1 | Véhicules disponibles aujourd'hui | |
-| 2 | Réservations d'un client (modèle, immatriculation) | |
-| 3 | Chiffre d'affaires par mois | |
-| 4 | Clients sans réservation | LEFT JOIN |
-| 5 | Véhicules au-dessus du prix moyen | |
-| 6 | Réservations par statut | GROUP BY |
-| 7 | Clients avec plus de 2 réservations | HAVING |
-| 8 | Total encaissé par véhicule | |
-| 9 | Entretiens prévus dans 30 jours | |
-| 10 | Top 3 des véhicules les plus loués | LIMIT |
+| 1 | Véhicules disponibles aujourd'hui | `NOT EXISTS`, sous-requête, `CURDATE()`, `BETWEEN` |
+| 2 | Réservations d'un client (modèle, immatriculation) | `INNER JOIN`, condition `WHERE` |
+| 3 | Chiffre d'affaires par mois | `SUM()`, `YEAR()`, `MONTH()`, `GROUP BY`, `ORDER BY` |
+| 4 | Clients sans réservation | `LEFT JOIN`, `IS NULL` |
+| 5 | Véhicules au-dessus du prix moyen | `AVG()`, sous-requête |
+| 6 | Réservations par statut | `COUNT()`, `GROUP BY` |
+| 7 | Clients avec plus de 2 réservations | `COUNT()`, `GROUP BY`, `HAVING` |
+| 8 | Total encaissé par véhicule | `SUM()`, `JOIN`, `GROUP BY` |
+| 9 | Entretiens prévus dans 30 jours | `DATE_ADD()`, `BETWEEN`, `IS NULL` |
+| 10 | Top 3 des véhicules les plus loués | `COUNT()`, `GROUP BY`, `ORDER BY DESC`, `LIMIT` |
 
-## 9. Difficultés rencontrées
+**Remarque :** pour que le « Top 3 des véhicules les plus loués » représente les locations non annulées, la requête 10 doit exclure le statut `annulee` avec une condition `WHERE R.STATUT <> 'annulee'`.
 
-*Problème → recherche effectuée → solution.*
+## 9. Difficultés rencontrées et solutions
 
-## 10. Captures
+- **Modélisation de la relation client-véhicule :** un client peut louer plusieurs véhicules et un véhicule peut être loué par plusieurs clients. La table `RESERVATION` a été utilisée comme table associative et contient les clés étrangères vers `CLIENT` et `VEHICULE`.
+- **Conservation du tarif historique :** le prix journalier est enregistré dans `RESERVATION` au moment de la réservation afin qu'une modification du tarif du véhicule ne change pas les anciennes réservations.
+- **Calcul du chiffre d'affaires :** le montant encaissé est calculé à partir des paiements et de leur date réelle (`DATE_PAIEMENT`), et non à partir du prix théorique des réservations.
+- **Contrôle des chevauchements :** les réservations annulées sont ignorées lors du contrôle. La règle RG-12 nécessite une requête de vérification dédiée, car elle ne se résume pas à une contrainte `CHECK`.
+- **Requêtes avec agrégations :** `GROUP BY` et `HAVING` permettent respectivement de regrouper les résultats et de filtrer les groupes selon leur nombre de réservations.
 
-*Résultats de requêtes, messages d'erreur, ERD.*
+## 10. Captures d'écran
+
+Ajouter les images dans le dossier `docs/screenshots/`, puis conserver les noms de fichiers indiqués ci-dessous.
+
+### 10.1 Structure de la base de données
+
+![Structure de la base de données](docs/screenshots/database.png)
+
+### 10.2 Structure des tables
+
+![Structure des tables](docs/screenshots/tables.png)
+
+### 10.3 Jeu d'essai
+
+![Données de test](docs/screenshots/seed-data.png)
+
+### 10.4 Résultats des requêtes SQL
+
+![Résultats des requêtes métier](docs/screenshots/queries.png)
+
+### 10.5 Tests des contraintes d'intégrité
+
+![Tests des contraintes](docs/screenshots/constraints-tests.png)
+
+> Les images ci-dessus sont des emplacements prévus : ajouter les captures réelles dans `docs/screenshots/` pour qu'elles apparaissent sur GitHub.
