@@ -222,7 +222,7 @@ Les anomalies nécessitant une décision du responsable restent en attente de va
 
 ## 10. Captures d'écran
 
-Ajouter les images dans le dossier `docs/screenshots/`, puis conserver les noms de fichiers indiqués ci-dessous.
+Les captures sont regroupées dans le dossier `docs/screenshots/`. Les résultats des dix requêtes métier sont présentés deux par deux afin de garder des images lisibles.
 
 ### 10.1 Structure de la base de données
 
@@ -236,12 +236,30 @@ Ajouter les images dans le dossier `docs/screenshots/`, puis conserver les noms 
 
 ![Données de test](docs/screenshots/seed-data.png)
 
-### 10.4 Résultats des requêtes SQL
+### 10.4 Résultats des requêtes métier
 
-![Résultats des requêtes métier](docs/screenshots/queries.png)
+#### Requêtes 1 et 2
+
+![Résultats des requêtes 1 et 2](docs/screenshots/queries-1-2.png)
+
+#### Requêtes 3 et 4
+
+![Résultats des requêtes 3 et 4](docs/screenshots/queries-3-4.png)
+
+#### Requêtes 5 et 6
+
+![Résultats des requêtes 5 et 6](docs/screenshots/queries-5-6.png)
+
+#### Requêtes 7 et 8
+
+![Résultats des requêtes 7 et 8](docs/screenshots/queries-7-8.png)
+
+#### Requêtes 9 et 10
+
+![Résultats des requêtes 9 et 10](docs/screenshots/queries-9-10.png)
 
 ### 10.5 Tests des contraintes d'intégrité
 
-![Tests des contraintes](docs/screenshots/constraints-tests.png)
+![Tests des contraintes d'intégrité](docs/screenshots/constraints-tests.png)
 
-> Les images ci-dessus sont des emplacements prévus : ajouter les captures réelles dans `docs/screenshots/` pour qu'elles apparaissent sur GitHub.
+> Les fichiers image doivent porter exactement les noms indiqués et être placés dans `docs/screenshots/` pour s'afficher correctement sur GitHub.
